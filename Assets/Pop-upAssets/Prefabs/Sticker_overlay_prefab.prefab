@@ -2329,12 +2329,12 @@ GameObject:
   - component: {fileID: 8426252410274051598}
   - component: {fileID: 2440949223957426047}
   m_Layer: 5
-  m_Name: Image
+  m_Name: Shine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &220727115807988832
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5481,7 +5481,7 @@ ParticleSystem:
   emitterVelocityMode: 1
   looping: 0
   prewarm: 0
-  playOnAwake: 1
+  playOnAwake: 0
   useUnscaledTime: 0
   autoRandomSeed: 1
   startDelay:

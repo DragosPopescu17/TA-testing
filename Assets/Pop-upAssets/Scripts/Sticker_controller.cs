@@ -12,6 +12,13 @@ public class StickerOverlayController : MonoBehaviour
     [SerializeField] private RectTransform redButton;
     [SerializeField] private RectTransform greenButton;
 
+    [Header("VFX References")]
+    [SerializeField] private Behaviour[] starComponents;
+    [SerializeField] private ParticleSystem fireflyPoof;
+    [SerializeField] private GameObject shineDownImage;
+    [SerializeField] private RectTransform crownContainer;
+    [SerializeField] private GameObject sparkleVFX;
+
     [Header("Card Animation")]
     [SerializeField] private float duration = 0.45f;
     [SerializeField] private Ease moveEase = Ease.OutCubic;
@@ -64,6 +71,12 @@ public class StickerOverlayController : MonoBehaviour
 
     private Sequence sequence;
 
+    // Shared runtime material for the sticker and crowns.
+    private Material spinShineMaterial;
+
+    private static readonly int ShineAmountID =
+        Shader.PropertyToID("_ShineAmount");
+
     private void Awake()
     {
         stickerRect = overlaySticker.rectTransform;
@@ -74,7 +87,78 @@ public class StickerOverlayController : MonoBehaviour
 
         redFinalScale = redButton.localScale;
         greenFinalScale = greenButton.localScale;
+
+        InitializeSpinMaterial();
+
+        // Reset all effects.
+        SetSpinShine(false);
+        SetStarsEnabled(false);
+        ResetPostSpinVFX();
     }
+
+    // ========================================
+    // MATERIAL INITIALIZATION
+    // ========================================
+
+    private void InitializeSpinMaterial()
+    {
+        if (overlaySticker.material == null ||
+            !overlaySticker.material.HasProperty(ShineAmountID))
+        {
+            Debug.LogWarning(
+                "Assign the StickerSpinShine material " +
+                "to the Overlay Sticker Image.",
+                this
+            );
+
+            return;
+        }
+
+        // Create a separate runtime material.
+        spinShineMaterial =
+            new Material(overlaySticker.material);
+
+        spinShineMaterial.SetFloat(
+            ShineAmountID,
+            0f
+        );
+
+        overlaySticker.material = spinShineMaterial;
+
+        // Apply the same material to the crowns.
+        ApplyCrownMaterial();
+    }
+
+    // ========================================
+    // CROWN MATERIAL
+    // ========================================
+
+    private void ApplyCrownMaterial()
+    {
+        if (crownContainer == null ||
+            spinShineMaterial == null)
+            return;
+
+        Image[] crowns =
+            crownContainer.GetComponentsInChildren<Image>(true);
+
+        foreach (Image crown in crowns)
+        {
+            // Ignore the container itself.
+            if (crown.transform == crownContainer)
+                continue;
+
+            // Only affect Images using the shine shader.
+            if (!crown.material.HasProperty(ShineAmountID))
+                continue;
+
+            crown.material = spinShineMaterial;
+        }
+    }
+
+    // ========================================
+    // OPEN OVERLAY
+    // ========================================
 
     public void Open(Image newSelectedSticker)
     {
@@ -88,6 +172,14 @@ public class StickerOverlayController : MonoBehaviour
 
         selectedSticker = newSelectedSticker;
         state = StickerState.Opening;
+
+        // Refresh crown material references.
+        ApplyCrownMaterial();
+
+        // Reset VFX for the new sticker.
+        SetSpinShine(false);
+        ResetPostSpinVFX();
+        SetStarsEnabled(true);
 
         // Copy selected sticker appearance.
         overlaySticker.sprite = selectedSticker.sprite;
@@ -217,8 +309,10 @@ public class StickerOverlayController : MonoBehaviour
         });
     }
 
-    // GREEN BUTTON
-    // Performs 12 progressively faster spins.
+    // ========================================
+    // GREEN BUTTON - CONFIRM SPIN
+    // ========================================
+
     public void GreenButtonClicked()
     {
         if (state != StickerState.Preview)
@@ -228,6 +322,12 @@ public class StickerOverlayController : MonoBehaviour
 
         state = StickerState.ConfirmSpinning;
 
+        // Disable stars during the spin.
+        SetStarsEnabled(false);
+
+        // Keep all post-spin effects disabled.
+        ResetPostSpinVFX();
+
         controls.interactable = false;
         controls.blocksRaycasts = false;
         controls.gameObject.SetActive(false);
@@ -236,9 +336,17 @@ public class StickerOverlayController : MonoBehaviour
         stickerRect.localScale = finalScale;
         stickerRect.localRotation = finalRotation;
 
+        // Include any newly added crowns.
+        ApplyCrownMaterial();
+
+        // Turn the sticker and all crowns white
+        // immediately before the first spin.
+        SetSpinShine(true);
+
         sequence = DOTween.Sequence();
 
         float currentTime = 0f;
+
         float currentSpinDuration =
             Mathf.Max(0.01f, initialSpinDuration);
 
@@ -265,7 +373,8 @@ public class StickerOverlayController : MonoBehaviour
                 targetScale = enlargedScale;
             }
 
-            float halfDuration = currentSpinDuration * 0.5f;
+            float halfDuration =
+                currentSpinDuration * 0.5f;
 
             // First half: sticker becomes thin.
             sequence.Insert(
@@ -308,21 +417,37 @@ public class StickerOverlayController : MonoBehaviour
             stickerRect.localScale =
                 finalScale * enlargedScale;
 
+            // Restore the original appearance
+            // of the sticker and all crowns.
+            SetSpinShine(false);
+
             state = StickerState.WaitingForReturn;
+
+            // Re-enable star components.
+            SetStarsEnabled(true);
+
+            // Activate Firefly Poof, Shine Down
+            // and Sparkle after the final spin.
+            PlayPostSpinVFX();
         });
     }
 
+    // ========================================
     // BACKGROUND CLICK
+    // ========================================
+
     public void BackgroundClicked()
     {
         switch (state)
         {
             case StickerState.Preview:
+
                 // Close normally before confirmation.
                 gameObject.SetActive(false);
                 break;
 
             case StickerState.WaitingForReturn:
+
                 // After confirmation, start slow return.
                 StartSpinningReturn();
                 break;
@@ -333,7 +458,10 @@ public class StickerOverlayController : MonoBehaviour
         }
     }
 
+    // ========================================
     // SLOW SPINNING RETURN
+    // ========================================
+
     private void StartSpinningReturn()
     {
         if (selectedSticker == null)
@@ -342,6 +470,11 @@ public class StickerOverlayController : MonoBehaviour
         sequence?.Kill();
 
         state = StickerState.SpinningReturn;
+
+        // Disable all VFX during the return animation.
+        SetSpinShine(false);
+        SetStarsEnabled(false);
+        ResetPostSpinVFX();
 
         Vector3 startPosition = stickerRect.position;
         Vector3 startScale = stickerRect.localScale;
@@ -360,7 +493,7 @@ public class StickerOverlayController : MonoBehaviour
 
         sequence = DOTween.Sequence();
 
-        // Animate movement, shrinking, and spinning together.
+        // Animate movement, shrinking and spinning.
         sequence.Append(
             DOTween.To(
                 () => elapsed,
@@ -423,10 +556,155 @@ public class StickerOverlayController : MonoBehaviour
 
             state = StickerState.Closed;
 
-            // Disable overlay only after return completes.
+            // Disable overlay after return completes.
             gameObject.SetActive(false);
         });
     }
+
+    // ========================================
+    // WHITE SPIN SHADER
+    // ========================================
+
+    private void SetSpinShine(bool isEnabled)
+    {
+        if (spinShineMaterial == null)
+            return;
+
+        float shineAmount = isEnabled ? 1f : 0f;
+
+        // Update the shared runtime material.
+        spinShineMaterial.SetFloat(
+            ShineAmountID,
+            shineAmount
+        );
+
+        // Update the sticker's rendered material.
+        UpdateRenderedShine(
+            overlaySticker,
+            shineAmount
+        );
+
+        if (crownContainer == null)
+            return;
+
+        // Update all crowns, including inactive ones.
+        Image[] crowns =
+            crownContainer.GetComponentsInChildren<Image>(true);
+
+        foreach (Image crown in crowns)
+        {
+            if (crown.transform == crownContainer)
+                continue;
+
+            if (crown.material != spinShineMaterial)
+                continue;
+
+            UpdateRenderedShine(
+                crown,
+                shineAmount
+            );
+        }
+    }
+
+    private void UpdateRenderedShine(
+        Image image,
+        float shineAmount)
+    {
+        if (image == null)
+            return;
+
+        // Unity UI may use a separate rendered material
+        // when the Image is affected by a Mask.
+        Material renderedMaterial =
+            image.materialForRendering;
+
+        if (renderedMaterial != null &&
+            renderedMaterial.HasProperty(ShineAmountID))
+        {
+            renderedMaterial.SetFloat(
+                ShineAmountID,
+                shineAmount
+            );
+        }
+    }
+
+    // ========================================
+    // STAR VFX
+    // ========================================
+
+    private void SetStarsEnabled(bool isEnabled)
+    {
+        if (starComponents == null)
+            return;
+
+        foreach (Behaviour stars in starComponents)
+        {
+            if (stars != null)
+                stars.enabled = isEnabled;
+        }
+    }
+
+    // ========================================
+    // POST-SPIN VFX
+    // ========================================
+
+    private void PlayPostSpinVFX()
+    {
+        // Play the Firefly Poof.
+        if (fireflyPoof != null)
+        {
+            fireflyPoof.gameObject.SetActive(true);
+
+            fireflyPoof.Stop(
+                true,
+                ParticleSystemStopBehavior.StopEmittingAndClear
+            );
+
+            fireflyPoof.Play(true);
+        }
+
+        // Enable the Shine Down image.
+        if (shineDownImage != null)
+        {
+            shineDownImage.SetActive(true);
+        }
+
+        // NEW: Simply enable the Sparkle GameObject.
+        if (sparkleVFX != null)
+        {
+            sparkleVFX.SetActive(true);
+        }
+    }
+
+    private void ResetPostSpinVFX()
+    {
+        // Stop and hide Firefly Poof.
+        if (fireflyPoof != null)
+        {
+            fireflyPoof.Stop(
+                true,
+                ParticleSystemStopBehavior.StopEmittingAndClear
+            );
+
+            fireflyPoof.gameObject.SetActive(false);
+        }
+
+        // Disable the Shine Down image.
+        if (shineDownImage != null)
+        {
+            shineDownImage.SetActive(false);
+        }
+
+        // NEW: Disable the Sparkle GameObject.
+        if (sparkleVFX != null)
+        {
+            sparkleVFX.SetActive(false);
+        }
+    }
+
+    // ========================================
+    // OVERLAY CLEANUP
+    // ========================================
 
     private void OnDisable()
     {
@@ -434,6 +712,11 @@ public class StickerOverlayController : MonoBehaviour
         sequence = null;
 
         state = StickerState.Closed;
+
+        // Reset all VFX for the next opening.
+        SetSpinShine(false);
+        SetStarsEnabled(false);
+        ResetPostSpinVFX();
 
         if (stickerRect != null)
         {
@@ -461,5 +744,11 @@ public class StickerOverlayController : MonoBehaviour
     private void OnDestroy()
     {
         sequence?.Kill();
+
+        // Clean up the runtime material instance.
+        if (spinShineMaterial != null)
+        {
+            Destroy(spinShineMaterial);
+        }
     }
 }

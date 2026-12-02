@@ -455,6 +455,12 @@ MonoBehaviour:
   controls: {fileID: 670227415793877860}
   redButton: {fileID: 926991031147133489}
   greenButton: {fileID: 8287430327971961766}
+  starComponents:
+  - {fileID: 3200577939960308968}
+  fireflyPoof: {fileID: 4358521746971035535}
+  shineDownImage: {fileID: 2704088165381305748}
+  crownContainer: {fileID: 1140539534350424268}
+  sparkleVFX: {fileID: 1167227236090383371}
   duration: 0.4
   moveEase: 9
   scaleEase: 27
@@ -1116,6 +1122,14 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 703946558765876192, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_Name
+      value: Shine
+      objectReference: {fileID: 0}
+    - target: {fileID: 754788001808078252, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1294672444821851913, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1241,6 +1255,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1910639921068935132, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1910639921068935132, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
       propertyPath: m_SortingLayer
       value: 0
       objectReference: {fileID: 0}
@@ -1288,6 +1306,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4896808157288937449, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 2100000, guid: e1ae2051c12661549903c9c3f6ad29f4, type: 2}
     - target: {fileID: 5101798655605635568, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
       propertyPath: m_LocalScale.x
       value: 0
@@ -1300,6 +1322,10 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6212930084227276283, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 2100000, guid: e1ae2051c12661549903c9c3f6ad29f4, type: 2}
     - target: {fileID: 6293657918267667326, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
       propertyPath: m_Name
       value: Star_particle
@@ -1316,6 +1342,10 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6712535540796529208, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 2100000, guid: e1ae2051c12661549903c9c3f6ad29f4, type: 2}
     - target: {fileID: 7094344511704492041, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1340,6 +1370,10 @@ PrefabInstance:
       propertyPath: m_SortingLayer
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7824961892419138643, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 2100000, guid: e1ae2051c12661549903c9c3f6ad29f4, type: 2}
     - target: {fileID: 8072634278673476509, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1360,14 +1394,49 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8953801794955007978, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 2100000, guid: e1ae2051c12661549903c9c3f6ad29f4, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+--- !u!224 &1140539534350424268 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 2564290774582013624, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+  m_PrefabInstance: {fileID: 3189166970314077812}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1167227236090383371 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4355227726226831999, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+  m_PrefabInstance: {fileID: 3189166970314077812}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2704088165381305748 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 703946558765876192, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+  m_PrefabInstance: {fileID: 3189166970314077812}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3200577939960308968 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 11416073432961692, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+  m_PrefabInstance: {fileID: 3189166970314077812}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16f0b0b6d0b7542bfbd20a3e05b04ff1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Coffee.UIParticle::Coffee.UIExtensions.UIParticle
 --- !u!224 &3758482452197831192 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 1759497429074363500, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+  m_PrefabInstance: {fileID: 3189166970314077812}
+  m_PrefabAsset: {fileID: 0}
+--- !u!198 &4358521746971035535 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 1170555582973522427, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
   m_PrefabInstance: {fileID: 3189166970314077812}
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &8049840622565818781 stripped
