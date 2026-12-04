@@ -461,6 +461,8 @@ MonoBehaviour:
   shineDownImage: {fileID: 2704088165381305748}
   crownContainer: {fileID: 1140539534350424268}
   sparkleVFX: {fileID: 1167227236090383371}
+  circleVFX: {fileID: 0}
+  starShineVFX: {fileID: 0}
   duration: 0.4
   moveEase: 9
   scaleEase: 27
@@ -1110,6 +1112,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6279301358310217458}
     m_Modifications:
+    - target: {fileID: 542473509200727429, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 542473509200727429, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 542473509200727429, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 670268869141143766, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
       propertyPath: m_LocalScale.x
       value: 0
@@ -1294,6 +1308,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3175792030851478116, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3494785750185600166, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
       propertyPath: m_SortingLayer
       value: 32709
@@ -1305,6 +1323,14 @@ PrefabInstance:
     - target: {fileID: 3747387664588058390, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4167483950201191401, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4167483950201191401, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_SortingLayer
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4896808157288937449, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
       propertyPath: m_Material
@@ -1319,6 +1345,18 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5101798655605635568, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5154415047566985211, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5154415047566985211, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5154415047566985211, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
       propertyPath: m_LocalScale.z
       value: 0
       objectReference: {fileID: 0}
@@ -1342,10 +1380,22 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6637667552243933452, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6712535540796529208, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
       propertyPath: m_Material
       value: 
       objectReference: {fileID: 2100000, guid: e1ae2051c12661549903c9c3f6ad29f4, type: 2}
+    - target: {fileID: 7012536202483899812, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7012536202483899812, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
+      propertyPath: m_SortingLayer
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7094344511704492041, guid: 3b50ece3ebbcf9b41a26108f94e4035a, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0

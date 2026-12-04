@@ -18,6 +18,8 @@ public class StickerOverlayController : MonoBehaviour
     [SerializeField] private GameObject shineDownImage;
     [SerializeField] private RectTransform crownContainer;
     [SerializeField] private GameObject sparkleVFX;
+    [SerializeField] private GameObject circleVFX;
+    [SerializeField] private GameObject starShineVFX;
 
     [Header("Card Animation")]
     [SerializeField] private float duration = 0.45f;
@@ -322,7 +324,7 @@ public class StickerOverlayController : MonoBehaviour
 
         state = StickerState.ConfirmSpinning;
 
-        // Disable stars during the spin.
+        // Disable regular stars during the spin.
         SetStarsEnabled(false);
 
         // Keep all post-spin effects disabled.
@@ -339,7 +341,7 @@ public class StickerOverlayController : MonoBehaviour
         // Include any newly added crowns.
         ApplyCrownMaterial();
 
-        // Turn the sticker and all crowns white
+        // Turn the sticker and crowns white
         // immediately before the first spin.
         SetSpinShine(true);
 
@@ -417,17 +419,15 @@ public class StickerOverlayController : MonoBehaviour
             stickerRect.localScale =
                 finalScale * enlargedScale;
 
-            // Restore the original appearance
-            // of the sticker and all crowns.
+            // Restore original sticker and crown appearance.
             SetSpinShine(false);
 
             state = StickerState.WaitingForReturn;
 
-            // Re-enable star components.
+            // Re-enable regular star components.
             SetStarsEnabled(true);
 
-            // Activate Firefly Poof, Shine Down
-            // and Sparkle after the final spin.
+            // Enable all post-spin VFX.
             PlayPostSpinVFX();
         });
     }
@@ -629,7 +629,7 @@ public class StickerOverlayController : MonoBehaviour
     }
 
     // ========================================
-    // STAR VFX
+    // REGULAR STAR VFX
     // ========================================
 
     private void SetStarsEnabled(bool isEnabled)
@@ -650,7 +650,7 @@ public class StickerOverlayController : MonoBehaviour
 
     private void PlayPostSpinVFX()
     {
-        // Play the Firefly Poof.
+        // Play Firefly Poof.
         if (fireflyPoof != null)
         {
             fireflyPoof.gameObject.SetActive(true);
@@ -663,17 +663,21 @@ public class StickerOverlayController : MonoBehaviour
             fireflyPoof.Play(true);
         }
 
-        // Enable the Shine Down image.
+        // Enable Shine Down.
         if (shineDownImage != null)
-        {
             shineDownImage.SetActive(true);
-        }
 
-        // NEW: Simply enable the Sparkle GameObject.
+        // Enable Sparkle.
         if (sparkleVFX != null)
-        {
             sparkleVFX.SetActive(true);
-        }
+
+        // Enable Circle.
+        if (circleVFX != null)
+            circleVFX.SetActive(true);
+
+        // Enable Star Shine.
+        if (starShineVFX != null)
+            starShineVFX.SetActive(true);
     }
 
     private void ResetPostSpinVFX()
@@ -689,17 +693,21 @@ public class StickerOverlayController : MonoBehaviour
             fireflyPoof.gameObject.SetActive(false);
         }
 
-        // Disable the Shine Down image.
+        // Disable Shine Down.
         if (shineDownImage != null)
-        {
             shineDownImage.SetActive(false);
-        }
 
-        // NEW: Disable the Sparkle GameObject.
+        // Disable Sparkle.
         if (sparkleVFX != null)
-        {
             sparkleVFX.SetActive(false);
-        }
+
+        // Disable Circle.
+        if (circleVFX != null)
+            circleVFX.SetActive(false);
+
+        // Disable Star Shine.
+        if (starShineVFX != null)
+            starShineVFX.SetActive(false);
     }
 
     // ========================================

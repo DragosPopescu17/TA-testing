@@ -2530,6 +2530,88 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!1 &3175792030851478116
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5154415047566985211}
+  - component: {fileID: 1617775809046877758}
+  - component: {fileID: 7976450382036360750}
+  m_Layer: 5
+  m_Name: Shine_star
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &5154415047566985211
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3175792030851478116}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0, y: 0, z: 0}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 483340433680872583}
+  m_Father: {fileID: 1759497429074363500}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 1.3998, y: 1.1}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &1617775809046877758
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3175792030851478116}
+  m_CullTransparentMesh: 1
+--- !u!114 &7976450382036360750
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3175792030851478116}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16f0b0b6d0b7542bfbd20a3e05b04ff1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Coffee.UIParticle::Coffee.UIExtensions.UIParticle
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_IsTrail: 0
+  m_IgnoreCanvasScaler: 0
+  m_AbsoluteMode: 0
+  m_Scale3D: {x: 8.84, y: 8.84, z: 8.84}
+  m_AnimatableProperties: []
+  m_Particles:
+  - {fileID: 3264355964393341820}
+  m_MeshSharing: 0
+  m_GroupId: 0
+  m_GroupMaxId: 0
+  m_PositionMode: 0
+  m_AutoScaling: 0
+  m_AutoScalingMode: 2
+  m_UseCustomView: 0
+  m_CustomViewSize: 10
+  m_TimeScaleMultiplier: 1
 --- !u!1 &3747387664588058390
 GameObject:
   m_ObjectHideFlags: 0
@@ -2563,8 +2645,9 @@ RectTransform:
   m_Children:
   - {fileID: 2564290774582013624}
   - {fileID: 2773276752084065916}
-  - {fileID: 670268869141143766}
   - {fileID: 542473509200727429}
+  - {fileID: 5154415047566985211}
+  - {fileID: 670268869141143766}
   - {fileID: 220727115807988832}
   - {fileID: 6414254754088168648}
   m_Father: {fileID: 0}
@@ -2981,12 +3064,12 @@ GameObject:
   - component: {fileID: 4022534656562864824}
   - component: {fileID: 4167483950201191401}
   m_Layer: 0
-  m_Name: Shine_ring
+  m_Name: Shine_ring_particle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &995336421156098073
 Transform:
   m_ObjectHideFlags: 0
@@ -3025,7 +3108,7 @@ ParticleSystem:
   startDelay:
     serializedVersion: 3
     minMaxState: 0
-    scalar: 0.8
+    scalar: 0.35
     minScalar: 0
     maxCurve:
       serializedVersion: 2
@@ -5437,7 +5520,7 @@ GameObject:
   - component: {fileID: 9119711701497711909}
   - component: {fileID: 6341631615446924026}
   m_Layer: 5
-  m_Name: Shine_VFX
+  m_Name: Shine_ring
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5456,7 +5539,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 995336421156098073}
-  - {fileID: 483340433680872583}
   m_Father: {fileID: 1759497429074363500}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -5499,8 +5581,7 @@ MonoBehaviour:
   m_AnimatableProperties: []
   m_Particles:
   - {fileID: 4022534656562864824}
-  - {fileID: 0}
-  m_MeshSharing: 2
+  m_MeshSharing: 0
   m_GroupId: 0
   m_GroupMaxId: 0
   m_PositionMode: 0
@@ -7850,12 +7931,12 @@ GameObject:
   - component: {fileID: 3264355964393341820}
   - component: {fileID: 7012536202483899812}
   m_Layer: 0
-  m_Name: Shine_star
+  m_Name: Shine_star_particle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &483340433680872583
 Transform:
   m_ObjectHideFlags: 0
@@ -7864,12 +7945,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7097973179096878348}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 4.98, y: -6.68, z: 0}
-  m_LocalScale: {x: 6.088326, y: 6.088326, z: 34.52081}
+  m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 4.98, y: -6.6799974, z: 0}
+  m_LocalScale: {x: 6.0883265, y: 6.088326, z: 34.520805}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 542473509200727429}
+  m_Father: {fileID: 5154415047566985211}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
 --- !u!198 &3264355964393341820
 ParticleSystem:
@@ -7894,7 +7975,7 @@ ParticleSystem:
   startDelay:
     serializedVersion: 3
     minMaxState: 0
-    scalar: 0.8
+    scalar: 0.3
     minScalar: 0
     maxCurve:
       serializedVersion: 2
@@ -8052,8 +8133,8 @@ ParticleSystem:
         m_NumAlphaKeys: 2
     startSize:
       serializedVersion: 3
-      minMaxState: 3
-      scalar: 1
+      minMaxState: 0
+      scalar: 1.5
       minScalar: 0.6
       maxCurve:
         serializedVersion: 2
@@ -8069,7 +8150,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startSizeY:
       serializedVersion: 3
-      minMaxState: 3
+      minMaxState: 0
       scalar: 1
       minScalar: 1
       maxCurve:
@@ -8086,7 +8167,7 @@ ParticleSystem:
         m_RotationOrder: 4
     startSizeZ:
       serializedVersion: 3
-      minMaxState: 3
+      minMaxState: 0
       scalar: 1
       minScalar: 1
       maxCurve:
@@ -8369,13 +8450,13 @@ ParticleSystem:
           inWeight: 0.33333334
           outWeight: 0.097584225
         - serializedVersion: 3
-          time: 0.97648007
-          value: 1
-          inSlope: -0.10548138
-          outSlope: -0.10548138
+          time: 1
+          value: 0
+          inSlope: -1.1522632
+          outSlope: -1.1522632
           tangentMode: 0
           weightedMode: 0
-          inWeight: 0.119932055
+          inWeight: 0.107001364
           outWeight: 0.33333334
         m_PreInfinity: 2
         m_PostInfinity: 2
@@ -8458,7 +8539,7 @@ ParticleSystem:
         m_RotationOrder: 4
     separateAxes: 0
   RotationModule:
-    enabled: 0
+    enabled: 1
     x:
       serializedVersion: 3
       minMaxState: 3
@@ -10158,7 +10239,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 2e7b3faf1d432f04e845cc6f1f23b233, type: 2}
+  - {fileID: 2100000, guid: e3199ab845768b0418acff3662a1f16d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
