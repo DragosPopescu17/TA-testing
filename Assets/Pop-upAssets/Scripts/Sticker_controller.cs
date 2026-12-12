@@ -23,7 +23,7 @@ public class StickerOverlayController : MonoBehaviour
     [SerializeField] private Ease whiteGlowEase = Ease.OutCubic;
 
     [Header("VFX References")]
-    [SerializeField] private Behaviour[] starComponents;
+    [SerializeField] private GameObject starsUIParticle;
     [SerializeField] private ParticleSystem fireflyPoof;
     [SerializeField] private GameObject shineDownImage;
     [SerializeField] private RectTransform crownContainer;
@@ -732,14 +732,8 @@ public class StickerOverlayController : MonoBehaviour
 
     private void SetStarsEnabled(bool isEnabled)
     {
-        if (starComponents == null)
-            return;
-
-        foreach (Behaviour stars in starComponents)
-        {
-            if (stars != null)
-                stars.enabled = isEnabled;
-        }
+        if (starsUIParticle != null)
+            starsUIParticle.SetActive(isEnabled);
     }
 
     // ========================================
