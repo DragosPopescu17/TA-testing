@@ -12,6 +12,16 @@ public class StickerOverlayController : MonoBehaviour
     [SerializeField] private RectTransform redButton;
     [SerializeField] private RectTransform greenButton;
 
+    [Header("Glow References")]
+    [SerializeField] private GameObject rainbowGlow;
+    [SerializeField] private GameObject whiteGlow;
+    [SerializeField] private CanvasGroup whiteGlowCanvasGroup;
+    [SerializeField] private GameObject finalGlow;
+
+    [Header("White Glow Animation")]
+    [SerializeField] private float whiteGlowTargetAlpha = 1f;
+    [SerializeField] private Ease whiteGlowEase = Ease.OutCubic;
+
     [Header("VFX References")]
     [SerializeField] private Behaviour[] starComponents;
     [SerializeField] private ParticleSystem fireflyPoof;
@@ -73,7 +83,6 @@ public class StickerOverlayController : MonoBehaviour
 
     private Sequence sequence;
 
-    // Shared runtime material for the sticker and crowns.
     private Material spinShineMaterial;
 
     private static readonly int ShineAmountID =
@@ -92,10 +101,76 @@ public class StickerOverlayController : MonoBehaviour
 
         InitializeSpinMaterial();
 
-        // Reset all effects.
         SetSpinShine(false);
         SetStarsEnabled(false);
         ResetPostSpinVFX();
+        ResetGlows();
+    }
+
+    // ========================================
+    // GLOW MANAGEMENT
+    // ========================================
+
+    private void ResetGlows()
+    {
+        if (rainbowGlow != null)
+            rainbowGlow.SetActive(false);
+
+        if (whiteGlowCanvasGroup != null)
+        {
+            whiteGlowCanvasGroup.DOKill();
+            whiteGlowCanvasGroup.alpha = 0f;
+        }
+
+        if (whiteGlow != null)
+            whiteGlow.SetActive(false);
+
+        if (finalGlow != null)
+            finalGlow.SetActive(false);
+    }
+
+    private void StartOverlayRainbow()
+    {
+        ResetGlows();
+
+        if (rainbowGlow != null)
+            rainbowGlow.SetActive(true);
+    }
+
+    private void StartWhiteGlow()
+    {
+        if (whiteGlow == null || whiteGlowCanvasGroup == null)
+            return;
+
+        whiteGlowCanvasGroup.DOKill();
+
+        whiteGlow.SetActive(true);
+        whiteGlowCanvasGroup.alpha = 0f;
+    }
+
+    private void StopWhiteGlow()
+    {
+        if (whiteGlowCanvasGroup != null)
+        {
+            whiteGlowCanvasGroup.DOKill();
+            whiteGlowCanvasGroup.alpha = 0f;
+        }
+
+        if (whiteGlow != null)
+            whiteGlow.SetActive(false);
+    }
+
+    private void StartFinalGlow()
+    {
+        StopWhiteGlow();
+
+        if (finalGlow != null)
+            finalGlow.SetActive(true);
+    }
+
+    private void StopAllGlows()
+    {
+        ResetGlows();
     }
 
     // ========================================
@@ -116,7 +191,6 @@ public class StickerOverlayController : MonoBehaviour
             return;
         }
 
-        // Create a separate runtime material.
         spinShineMaterial =
             new Material(overlaySticker.material);
 
@@ -127,7 +201,6 @@ public class StickerOverlayController : MonoBehaviour
 
         overlaySticker.material = spinShineMaterial;
 
-        // Apply the same material to the crowns.
         ApplyCrownMaterial();
     }
 
@@ -146,11 +219,9 @@ public class StickerOverlayController : MonoBehaviour
 
         foreach (Image crown in crowns)
         {
-            // Ignore the container itself.
             if (crown.transform == crownContainer)
                 continue;
 
-            // Only affect Images using the shine shader.
             if (!crown.material.HasProperty(ShineAmountID))
                 continue;
 
@@ -175,21 +246,20 @@ public class StickerOverlayController : MonoBehaviour
         selectedSticker = newSelectedSticker;
         state = StickerState.Opening;
 
-        // Refresh crown material references.
         ApplyCrownMaterial();
 
-        // Reset VFX for the new sticker.
         SetSpinShine(false);
         ResetPostSpinVFX();
         SetStarsEnabled(true);
 
-        // Copy selected sticker appearance.
+        // Rainbow glow is active throughout the preview.
+        StartOverlayRainbow();
+
         overlaySticker.sprite = selectedSticker.sprite;
         overlaySticker.color = selectedSticker.color;
         overlaySticker.preserveAspect = true;
         overlaySticker.enabled = true;
 
-        // Reset card before calculating dimensions.
         stickerRect.position = finalPosition;
         stickerRect.localScale = finalScale;
         stickerRect.localRotation = finalRotation;
@@ -215,14 +285,12 @@ public class StickerOverlayController : MonoBehaviour
 
         originalScale = finalScale * scaleRatio;
 
-        // Starting sticker state.
         stickerRect.position = originalPosition;
         stickerRect.localScale = originalScale;
 
         stickerRect.localRotation =
             Quaternion.Euler(0f, 0f, startRotation);
 
-        // Background fades, buttons do not.
         background.alpha = 0f;
         controls.alpha = 1f;
         controls.gameObject.SetActive(false);
@@ -238,37 +306,31 @@ public class StickerOverlayController : MonoBehaviour
 
         sequence = DOTween.Sequence();
 
-        // Move to center.
         sequence.Join(
             stickerRect.DOMove(finalPosition, duration)
                 .SetEase(moveEase)
         );
 
-        // Scale to preview size.
         sequence.Join(
             stickerRect.DOScale(finalScale, duration)
                 .SetEase(scaleEase)
         );
 
-        // Straighten the sticker.
         sequence.Join(
             stickerRect.DOLocalRotateQuaternion(
                 finalRotation, duration
             ).SetEase(Ease.OutCubic)
         );
 
-        // Background fade.
         sequence.Join(
             background.DOFade(1f, 0.25f)
         );
 
-        // Show buttons without fading.
         sequence.InsertCallback(buttonDelay, () =>
         {
             controls.gameObject.SetActive(true);
         });
 
-        // Red button overshoot.
         sequence.Insert(
             buttonDelay,
             redButton.DOScale(
@@ -285,7 +347,6 @@ public class StickerOverlayController : MonoBehaviour
             ).SetEase(Ease.OutCubic)
         );
 
-        // Green button overshoot.
         sequence.Insert(
             buttonDelay,
             greenButton.DOScale(
@@ -324,10 +385,16 @@ public class StickerOverlayController : MonoBehaviour
 
         state = StickerState.ConfirmSpinning;
 
-        // Disable regular stars during the spin.
-        SetStarsEnabled(false);
+        // Remove the initial rainbow glow when spinning starts.
+        if (rainbowGlow != null)
+            rainbowGlow.SetActive(false);
 
-        // Keep all post-spin effects disabled.
+        StopWhiteGlow();
+
+        if (finalGlow != null)
+            finalGlow.SetActive(false);
+
+        SetStarsEnabled(false);
         ResetPostSpinVFX();
 
         controls.interactable = false;
@@ -338,11 +405,8 @@ public class StickerOverlayController : MonoBehaviour
         stickerRect.localScale = finalScale;
         stickerRect.localRotation = finalRotation;
 
-        // Include any newly added crowns.
         ApplyCrownMaterial();
 
-        // Turn the sticker and crowns white
-        // immediately before the first spin.
         SetSpinShine(true);
 
         sequence = DOTween.Sequence();
@@ -358,7 +422,6 @@ public class StickerOverlayController : MonoBehaviour
         {
             float targetScale = 1f;
 
-            // Spins 9-11: gradually shrink.
             if (i >= 9 && i <= 11)
             {
                 float progress = (i - 8f) / 3f;
@@ -369,16 +432,64 @@ public class StickerOverlayController : MonoBehaviour
                     progress
                 );
             }
-            // Spin 12 onwards: grow to 125%.
             else if (i >= 12)
             {
                 targetScale = enlargedScale;
             }
 
+            // ====================================
+            // WHITE GLOW: START AFTER SPIN 3
+            // ====================================
+
+            if (i == 4)
+            {
+                float whiteGlowDuration = 0f;
+
+                // Calculate the combined duration of spins 4-11.
+                float durationToSimulate = currentSpinDuration;
+
+                for (int j = 4; j <= 11; j++)
+                {
+                    whiteGlowDuration += durationToSimulate;
+
+                    durationToSimulate = Mathf.Max(
+                        minimumSpinDuration,
+                        durationToSimulate * spinAcceleration
+                    );
+                }
+
+                sequence.InsertCallback(currentTime, () =>
+                {
+                    StartWhiteGlow();
+                });
+
+                if (whiteGlowCanvasGroup != null)
+                {
+                    sequence.Insert(
+                        currentTime,
+                        whiteGlowCanvasGroup.DOFade(
+                            whiteGlowTargetAlpha,
+                            whiteGlowDuration
+                        ).SetEase(whiteGlowEase)
+                    );
+                }
+            }
+
+            // ====================================
+            // FINAL GLOW: START AT SPIN 12
+            // ====================================
+
+            if (i == 12)
+            {
+                sequence.InsertCallback(currentTime, () =>
+                {
+                    StartFinalGlow();
+                });
+            }
+
             float halfDuration =
                 currentSpinDuration * 0.5f;
 
-            // First half: sticker becomes thin.
             sequence.Insert(
                 currentTime,
                 stickerRect.DOScaleX(
@@ -387,7 +498,6 @@ public class StickerOverlayController : MonoBehaviour
                 ).SetEase(Ease.InCubic)
             );
 
-            // Second half: sticker expands again.
             sequence.Insert(
                 currentTime + halfDuration,
                 stickerRect.DOScaleX(
@@ -396,7 +506,6 @@ public class StickerOverlayController : MonoBehaviour
                 ).SetEase(Ease.OutCubic)
             );
 
-            // Smooth vertical scaling.
             sequence.Insert(
                 currentTime,
                 stickerRect.DOScaleY(
@@ -407,7 +516,6 @@ public class StickerOverlayController : MonoBehaviour
 
             currentTime += currentSpinDuration;
 
-            // Accelerate the next rotation.
             currentSpinDuration = Mathf.Max(
                 minimumSpinDuration,
                 currentSpinDuration * spinAcceleration
@@ -419,15 +527,14 @@ public class StickerOverlayController : MonoBehaviour
             stickerRect.localScale =
                 finalScale * enlargedScale;
 
-            // Restore original sticker and crown appearance.
             SetSpinShine(false);
+
+            // Final glow stays active.
+            StopWhiteGlow();
 
             state = StickerState.WaitingForReturn;
 
-            // Re-enable regular star components.
             SetStarsEnabled(true);
-
-            // Enable all post-spin VFX.
             PlayPostSpinVFX();
         });
     }
@@ -442,17 +549,14 @@ public class StickerOverlayController : MonoBehaviour
         {
             case StickerState.Preview:
 
-                // Close normally before confirmation.
                 gameObject.SetActive(false);
                 break;
 
             case StickerState.WaitingForReturn:
 
-                // After confirmation, start slow return.
                 StartSpinningReturn();
                 break;
 
-            // Ignore clicks during animations.
             default:
                 break;
         }
@@ -471,7 +575,8 @@ public class StickerOverlayController : MonoBehaviour
 
         state = StickerState.SpinningReturn;
 
-        // Disable all VFX during the return animation.
+        // Keep the final glow active during the return.
+        // Other VFX are disabled as before.
         SetSpinShine(false);
         SetStarsEnabled(false);
         ResetPostSpinVFX();
@@ -493,7 +598,6 @@ public class StickerOverlayController : MonoBehaviour
 
         sequence = DOTween.Sequence();
 
-        // Animate movement, shrinking and spinning.
         sequence.Append(
             DOTween.To(
                 () => elapsed,
@@ -509,7 +613,6 @@ public class StickerOverlayController : MonoBehaviour
                             returnEase
                         );
 
-                    // Move toward original position.
                     stickerRect.position =
                         Vector3.LerpUnclamped(
                             startPosition,
@@ -517,7 +620,6 @@ public class StickerOverlayController : MonoBehaviour
                             movementProgress
                         );
 
-                    // Gradually shrink.
                     Vector3 currentScale =
                         Vector3.LerpUnclamped(
                             startScale,
@@ -525,7 +627,6 @@ public class StickerOverlayController : MonoBehaviour
                             movementProgress
                         );
 
-                    // Simulated Y-axis card flips.
                     float spinProgress = value * spins;
 
                     float flipWidth = Mathf.Abs(
@@ -554,9 +655,11 @@ public class StickerOverlayController : MonoBehaviour
             stickerRect.localScale = targetScale;
             stickerRect.localRotation = finalRotation;
 
+            // Final glow disappears when return finishes.
+            StopAllGlows();
+
             state = StickerState.Closed;
 
-            // Disable overlay after return completes.
             gameObject.SetActive(false);
         });
     }
@@ -572,13 +675,11 @@ public class StickerOverlayController : MonoBehaviour
 
         float shineAmount = isEnabled ? 1f : 0f;
 
-        // Update the shared runtime material.
         spinShineMaterial.SetFloat(
             ShineAmountID,
             shineAmount
         );
 
-        // Update the sticker's rendered material.
         UpdateRenderedShine(
             overlaySticker,
             shineAmount
@@ -587,7 +688,6 @@ public class StickerOverlayController : MonoBehaviour
         if (crownContainer == null)
             return;
 
-        // Update all crowns, including inactive ones.
         Image[] crowns =
             crownContainer.GetComponentsInChildren<Image>(true);
 
@@ -613,8 +713,6 @@ public class StickerOverlayController : MonoBehaviour
         if (image == null)
             return;
 
-        // Unity UI may use a separate rendered material
-        // when the Image is affected by a Mask.
         Material renderedMaterial =
             image.materialForRendering;
 
@@ -650,7 +748,6 @@ public class StickerOverlayController : MonoBehaviour
 
     private void PlayPostSpinVFX()
     {
-        // Play Firefly Poof.
         if (fireflyPoof != null)
         {
             fireflyPoof.gameObject.SetActive(true);
@@ -663,26 +760,21 @@ public class StickerOverlayController : MonoBehaviour
             fireflyPoof.Play(true);
         }
 
-        // Enable Shine Down.
         if (shineDownImage != null)
             shineDownImage.SetActive(true);
 
-        // Enable Sparkle.
         if (sparkleVFX != null)
             sparkleVFX.SetActive(true);
 
-        // Enable Circle.
         if (circleVFX != null)
             circleVFX.SetActive(true);
 
-        // Enable Star Shine.
         if (starShineVFX != null)
             starShineVFX.SetActive(true);
     }
 
     private void ResetPostSpinVFX()
     {
-        // Stop and hide Firefly Poof.
         if (fireflyPoof != null)
         {
             fireflyPoof.Stop(
@@ -693,19 +785,15 @@ public class StickerOverlayController : MonoBehaviour
             fireflyPoof.gameObject.SetActive(false);
         }
 
-        // Disable Shine Down.
         if (shineDownImage != null)
             shineDownImage.SetActive(false);
 
-        // Disable Sparkle.
         if (sparkleVFX != null)
             sparkleVFX.SetActive(false);
 
-        // Disable Circle.
         if (circleVFX != null)
             circleVFX.SetActive(false);
 
-        // Disable Star Shine.
         if (starShineVFX != null)
             starShineVFX.SetActive(false);
     }
@@ -721,10 +809,10 @@ public class StickerOverlayController : MonoBehaviour
 
         state = StickerState.Closed;
 
-        // Reset all VFX for the next opening.
         SetSpinShine(false);
         SetStarsEnabled(false);
         ResetPostSpinVFX();
+        StopAllGlows();
 
         if (stickerRect != null)
         {
@@ -739,7 +827,6 @@ public class StickerOverlayController : MonoBehaviour
         if (greenButton != null)
             greenButton.localScale = greenFinalScale;
 
-        // Restore controls for next opening.
         if (controls != null)
         {
             controls.gameObject.SetActive(true);
@@ -753,10 +840,10 @@ public class StickerOverlayController : MonoBehaviour
     {
         sequence?.Kill();
 
-        // Clean up the runtime material instance.
+        if (whiteGlowCanvasGroup != null)
+            whiteGlowCanvasGroup.DOKill();
+
         if (spinShineMaterial != null)
-        {
             Destroy(spinShineMaterial);
-        }
     }
 }
