@@ -124,7 +124,7 @@ Material:
     - _GlossyReflections: 0
     - _HaloPower: 1.84
     - _HueOffset: 0
-    - _Intensity: 7.55
+    - _Intensity: 3.33
     - _Metallic: 0
     - _OcclusionStrength: 1
     - _Parallax: 0.005
